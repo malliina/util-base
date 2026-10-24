@@ -48,6 +48,7 @@ val httpClientCore = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   .enablePlugins(MavenCentralPlugin)
   .dependsOn(primitives)
   .settings(
+    name := "http-client-core",
     libraryDependencies ++= Seq(
       "co.fs2" %% "fs2-core" % versions.fs2,
       "org.typelevel" %% "cats-effect" % versions.catsEffect
@@ -125,13 +126,28 @@ val okClientIo = Project("okclient-io", file("okclient-io"))
     releaseProcess := tagReleaseProcess.value
   )
 
-val config = project
+val config = crossProject(JSPlatform, JVMPlatform, NativePlatform)
+  .crossType(CrossType.Pure)
   .in(file("config"))
   .enablePlugins(MavenCentralPlugin)
-  .dependsOn(primitivesJvm)
+  .dependsOn(primitives)
   .settings(
-    libraryDependencies ++= Seq("com.typesafe" % "config" % versions.config) ++ Seq(munit)
+    libraryDependencies ++= Seq("org.ekrich" %% "sconfig" % versions.sconfig) ++ Seq(munit)
   )
+  .jsSettings(
+    libraryDependencies ++= Seq(
+      "org.ekrich" %% "sjavatime" % versions.sjavatime
+    )
+  )
+  .nativeSettings(
+    libraryDependencies ++= Seq(
+      "org.ekrich" %% "sjavatime" % versions.sjavatime
+    )
+  )
+
+val configJs = config.js
+val configJvm = config.jvm
+val configNative = config.native
 
 val fs2 = project
   .in(file("fs2"))
@@ -193,7 +209,7 @@ val htmlJs = html.js
 val database = project
   .in(file("database"))
   .enablePlugins(MavenCentralPlugin)
-  .dependsOn(config, okClientIo)
+  .dependsOn(configJvm, okClientIo)
   .settings(
     libraryDependencies ++=
       Seq("core", "hikari").map { m =>
@@ -256,10 +272,12 @@ val utilBaseRoot = project
     exampleAppJvm,
     exampleAppJs,
     exampleAppNative,
+    configJvm,
+    configJs,
+    configNative,
     httpClient,
     okClient,
     okClientIo,
-    config,
     fs2,
     logstreams,
     webAuth,

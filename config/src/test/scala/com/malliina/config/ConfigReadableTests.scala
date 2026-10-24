@@ -1,7 +1,7 @@
 package com.malliina.config
 
 import cats.data.NonEmptyList
-import com.typesafe.config.ConfigFactory
+import org.ekrich.config.ConfigFactory
 
 class ConfigReadableTests extends munit.FunSuite:
   test("Parse as integer"):

@@ -1,6 +1,6 @@
 package com.malliina.config
 
-import com.typesafe.config.{Config, ConfigFactory}
+import org.ekrich.config.{Config, ConfigFactory}
 
 import java.nio.file.Path
 

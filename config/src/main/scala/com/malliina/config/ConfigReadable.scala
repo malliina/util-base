@@ -3,7 +3,7 @@ package com.malliina.config
 import cats.data.NonEmptyList
 import com.malliina.config.ConfigReadable.append
 import com.malliina.values.{ErrorMessage, Readable}
-import com.typesafe.config.{Config, ConfigException}
+import org.ekrich.config.{Config, ConfigException}
 
 import java.nio.file.{InvalidPathException, Path, Paths}
 

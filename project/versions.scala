@@ -1,11 +1,10 @@
 object versions:
-  val scala3 = "3.8.4"
+  val scala3 = "3.9.0"
 
   val catsEffect = "3.7.1"
   val ci = "1.5.0"
   val circe = "0.14.17"
   val commonsCodec = "1.22.1"
-  val config = "1.4.9"
   val doobie = "1.0.0-RC12"
   val flywayMysql = "13.7.0"
   val fs2 = "3.14.0"
@@ -16,4 +15,6 @@ object versions:
   val nimbusJwt = "10.10"
   val okhttp = "5.5.0"
   val scalatags = "0.13.1"
+  val sconfig = "2.1.0"
+  val sjavatime = "1.5.0"
   val slf4j = "2.0.20"
