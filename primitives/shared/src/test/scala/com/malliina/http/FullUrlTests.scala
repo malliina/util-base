@@ -1,7 +1,7 @@
 package com.malliina.http
 
-import com.malliina.values.{AccessToken, IdToken}
 import com.malliina.http.UrlSyntax.{https, url, wss}
+import com.malliina.values.{AccessToken, IdToken}
 
 class FullUrlTests extends munit.FunSuite:
   test("HTTPS literal"):

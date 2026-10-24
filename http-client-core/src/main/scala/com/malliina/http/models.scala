@@ -1,8 +1,8 @@
 package com.malliina.http
 
 import com.malliina.values.StringEnumCompanion
-import io.circe.{Decoder, Json, ParsingFailure}
 import io.circe.parser.decode
+import io.circe.{Decoder, Json, ParsingFailure}
 
 import java.nio.charset.Charset
 

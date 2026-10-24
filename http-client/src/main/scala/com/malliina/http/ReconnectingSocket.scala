@@ -9,7 +9,7 @@ import com.malliina.util.AppLogger
 import fs2.Stream
 import fs2.concurrent.{SignallingRef, Topic}
 import io.circe.{Decoder, Json, parser}
-import org.typelevel.ci.{CIString, CIStringSyntax}
+import org.typelevel.ci.CIStringSyntax
 
 import java.util.concurrent.atomic.AtomicBoolean
 import scala.concurrent.duration.FiniteDuration

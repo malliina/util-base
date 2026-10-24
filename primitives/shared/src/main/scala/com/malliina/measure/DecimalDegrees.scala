@@ -29,7 +29,7 @@ case class DecimalDegrees(dd: Double) extends AnyVal with Ordered[DecimalDegrees
 
   def absDiff(other: DecimalDegrees): Double = math.abs(math.abs(dd) - math.abs(other.dd))
 
-  def isNegative = dd < 0
+  def isNegative: Boolean = dd < 0
 
   override def toString: String = s"$dd"
 

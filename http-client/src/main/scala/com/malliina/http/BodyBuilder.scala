@@ -11,7 +11,7 @@ trait BodyBuilder[T, B]:
 trait JavaBodyBuilder[T] extends BodyBuilder[T, BodyPublisher]
 
 object JavaBodyBuilder:
-  def apply[T](implicit jbb: JavaBodyBuilder[T]): JavaBodyBuilder[T] = jbb
-  implicit val json: JavaBodyBuilder[Json] = new JavaBodyBuilder[Json]:
+  def apply[T](using jbb: JavaBodyBuilder[T]): JavaBodyBuilder[T] = jbb
+  given json: JavaBodyBuilder[Json] = new JavaBodyBuilder[Json]:
     override def build(t: Json): BodyPublisher = BodyPublishers.ofString(t.noSpaces)
     override def contentType: String = HttpHeaders.application.json

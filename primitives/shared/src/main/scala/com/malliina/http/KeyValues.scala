@@ -2,7 +2,7 @@ package com.malliina.http
 
 import cats.Show
 
-import scala.compiletime.{constValue, constValueTuple, erasedValue, summonInline}
+import scala.compiletime.{constValueTuple, erasedValue, summonInline}
 import scala.deriving.Mirror
 
 trait KeyValues[T]:

@@ -199,7 +199,7 @@ trait OkHttpHttpClient[F[_]] extends SimpleHttpClient[F] with Closeable:
 
   /** Parses the response as a T.
     *
-    * The returned Future fails with a ResponseError if parsing fails.
+    * The returned task fails with a ResponseError if parsing fails.
     *
     * @param response
     *   HTTP response
