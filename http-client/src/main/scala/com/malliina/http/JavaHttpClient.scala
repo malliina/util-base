@@ -1,6 +1,6 @@
 package com.malliina.http
 
-import cats.effect.{Async, Resource}
+import cats.effect.{Async, Resource, Sync}
 import cats.syntax.all.{catsSyntaxApplicativeError, toFlatMapOps, toFunctorOps}
 import com.malliina.http.JavaHttpClient.{bodyParser, bodyRequest, bytesHandler, jsonBodyParser, jsonBodyRequest, postFormRequest, postJsonRequest, requestFor}
 import com.malliina.http.Ops.{BodyHandlerOps, CompletionStageOps}
@@ -17,6 +17,17 @@ import java.nio.file.{Files, Path}
 import scala.concurrent.duration.FiniteDuration
 
 object JavaHttpClient extends HttpHeaders:
+  def resource[F[_]: Async](
+    builder: JHttpClient.Builder = JHttpClient.newBuilder(),
+    defaultHeaders: Map[String, String] = Map.empty
+  ): Resource[F, JavaHttpClient[F]] =
+    javaResource(builder).map(javaClient => JavaHttpClient(javaClient, defaultHeaders))
+
+  def javaResource[F[_]: Sync](
+    builder: JHttpClient.Builder
+  ): Resource[F, JHttpClient] =
+    Resource.make[F, JHttpClient](Sync[F].delay(builder.build()))(c => Sync[F].delay(()))
+
   def requestFor(url: FullUrl, headers: Map[String, String]): HttpRequest =
     requestBuilder(url, headers).build()
 

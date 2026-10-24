@@ -3,32 +3,31 @@ package com.malliina.http
 import cats.effect.{Async, Ref, Resource, Sync}
 import cats.implicits.catsSyntaxApplicativeError
 import cats.syntax.all.{catsSyntaxFlatMapOps, toFlatMapOps, toFunctorOps}
-import com.malliina.http.ReconnectingSocket.log
 import com.malliina.http.SocketEvent.{Closed, Failure, TextMessage}
-import com.malliina.util.AppLogger
+import com.malliina.util.Log
 import fs2.Stream
 import fs2.concurrent.{SignallingRef, Topic}
 import io.circe.{Decoder, Json, parser}
-import org.typelevel.ci.CIStringSyntax
+import org.typelevel.ci.{CIString, CIStringSyntax}
 
 import java.util.concurrent.atomic.AtomicBoolean
-import scala.concurrent.duration.FiniteDuration
+import scala.concurrent.duration.{DurationInt, FiniteDuration}
 
 object ReconnectingSocket:
-  private val log = AppLogger(getClass)
-
-  val `X-Connection` = ci"X-Connection"
+  val DefaultBackOff: FiniteDuration = 10.seconds
+  val `X-Connection`: CIString = ci"X-Connection"
 
   def resource[F[_]: Async, S <: WebSocketOps[F]](
     builder: SocketBuilder[F, S],
-    backoffTime: FiniteDuration = WebSocket.DefaultBackOff
+    log: Log,
+    backoffTime: FiniteDuration = DefaultBackOff
   ): Resource[F, ReconnectingSocket[F, S]] =
     val make = for
       topic <- Topic[F, SocketEvent]
       ref <- Ref.of[F, Option[S]](None)
       conns <- Ref.of[F, Int](0)
       interrupter <- SignallingRef[F, Boolean](false)
-    yield new ReconnectingSocket[F, S](topic, ref, conns, interrupter, builder, backoffTime)
+    yield ReconnectingSocket[F, S](topic, ref, conns, interrupter, builder, log, backoffTime)
     Resource.make(make)(_.close)
 
 class ReconnectingSocket[F[_]: Async, S <: WebSocketOps[F]](
@@ -37,7 +36,8 @@ class ReconnectingSocket[F[_]: Async, S <: WebSocketOps[F]](
   connections: Ref[F, Int],
   interrupter: SignallingRef[F, Boolean],
   builder: SocketBuilder[F, S],
-  backoffTime: FiniteDuration = WebSocket.DefaultBackOff
+  log: Log,
+  backoffTime: FiniteDuration = DefaultBackOff
 ) extends WebSocketOps[F]:
   val F = Sync[F]
   def url = builder.url

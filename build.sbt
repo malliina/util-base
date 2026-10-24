@@ -64,6 +64,7 @@ val httpClientEmber = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   .enablePlugins(MavenCentralPlugin)
   .dependsOn(httpClientCore)
   .settings(
+    name := "http-client-ember",
     libraryDependencies ++= Seq(
       "org.http4s" %% s"http4s-ember-client" % versions.http4s,
       "org.http4s" %% s"http4s-circe" % versions.http4s
@@ -92,6 +93,10 @@ val httpClient = Project("http-client", file("http-client"))
 val exampleApp = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   .crossType(CrossType.Pure)
   .dependsOn(httpClientEmber)
+  .settings(
+    publish / skip := true,
+    publishArtifact := false
+  )
 
 val exampleAppJs = exampleApp.js
 val exampleAppJvm = exampleApp.jvm

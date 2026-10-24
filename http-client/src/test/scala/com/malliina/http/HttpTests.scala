@@ -10,7 +10,7 @@ import concurrent.duration.DurationInt
 
 object HttpTests:
   val client =
-    HttpClient.resource[IO](defaultHeaders = Map(HttpHeaders.`User-Agent` -> "JavaTest/11"))
+    JavaHttpClient.resource[IO](defaultHeaders = Map(HttpHeaders.`User-Agent` -> "JavaTest/11"))
 
 class HttpTests extends munit.CatsEffectSuite:
   val testClient = ResourceFunFixture(HttpTests.client)
