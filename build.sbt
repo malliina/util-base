@@ -136,12 +136,12 @@ val config = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   )
   .jsSettings(
     libraryDependencies ++= Seq(
-      "org.ekrich" %% "sjavatime" % versions.sjavatime
+      "io.github.cquiroz" %% "scala-java-time" % versions.scalajavatime
     )
   )
   .nativeSettings(
     libraryDependencies ++= Seq(
-      "org.ekrich" %% "sjavatime" % versions.sjavatime
+      "io.github.cquiroz" %% "scala-java-time" % versions.scalajavatime
     )
   )
 

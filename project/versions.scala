@@ -15,6 +15,7 @@ object versions:
   val nimbusJwt = "10.10"
   val okhttp = "5.5.0"
   val scalatags = "0.13.1"
+  val scalajavatime = "2.8.0"
   val sconfig = "2.1.0"
   val sjavatime = "1.5.0"
   val slf4j = "2.0.20"
