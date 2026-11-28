@@ -8,7 +8,7 @@ object versions:
   val doobie = "1.0.0-RC12"
   val flywayMysql = "13.7.0"
   val fs2 = "3.14.0"
-  val http4s = "0.23.38"
+  val http4s = "0.23.39"
   val logback = "1.6.5"
   val munit = "1.3.6"
   val munitCats = "2.2.1"

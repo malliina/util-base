@@ -25,10 +25,10 @@ class SocketTests extends munit.CatsEffectSuite:
     val (socket, closer) = d.unsafeRunSync(s.allocated)
     d.unsafeRunAndForget(socket.events.compile.drain)
     Thread.sleep(2000)
-    (1 to 10).map: i =>
+    (1 to 5).map: i =>
       Thread.sleep(5000)
-      d.unsafeRunSync(socket.send(LogEvents(Seq(dummyEvent(s"hej $i")))))
-      println(s"Sent $i")
+      val res = d.unsafeRunSync(socket.send(LogEvents(Seq(dummyEvent(s"hej $i")))))
+      println(s"Sent $i result $res")
 
 //  test("network failure fails with WebSocketException".ignore) {
 //    val socket = failSocket
