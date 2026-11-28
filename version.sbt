@@ -1,1 +1,1 @@
-ThisBuild / version := "6.18.1-SNAPSHOT"
+ThisBuild / version := "6.19.0"
