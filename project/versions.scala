@@ -9,7 +9,7 @@ object versions:
   val flywayMysql = "13.7.0"
   val fs2 = "3.14.0"
   val http4s = "0.23.39"
-  val logback = "1.6.5"
+  val logback = "1.6.8"
   val munit = "1.3.6"
   val munitCats = "2.2.1"
   val nimbusJwt = "10.10"
