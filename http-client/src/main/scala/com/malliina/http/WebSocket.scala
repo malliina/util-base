@@ -4,19 +4,19 @@ import cats.effect.std.Dispatcher
 import cats.effect.{Async, Resource, Sync}
 import cats.syntax.all.{toFlatMapOps, toFunctorOps}
 import com.malliina.http.Ops.CompletionStageOps
-import com.malliina.util.AppLogger
+import com.malliina.util.{AppLogger, Slf4jLog}
 import fs2.concurrent.Topic
 import org.typelevel.ci.CIString
 
 import java.net.URI
 import java.net.http.{HttpClient as JHttpClient, WebSocket as JWebSocket}
 import java.util.concurrent.CompletionStage
-import concurrent.duration.{DurationInt, FiniteDuration}
+import concurrent.duration.FiniteDuration
 
 object WebSocket:
   private val log = AppLogger(getClass)
 
-  val DefaultBackOff: FiniteDuration = 10.seconds
+  val DefaultBackOff: FiniteDuration = ReconnectingSocket.DefaultBackOff
 
   def build[F[_]: Async](
     url: FullUrl,
@@ -26,8 +26,8 @@ object WebSocket:
   ): Resource[F, ReconnectingSocket[F, JavaSocket[F]]] =
     for
       d <- Dispatcher.parallel[F]
-      builder = new JavaSocketBuilder(url, headers, http, d)
-      s <- ReconnectingSocket.resource(builder, backoffTime)
+      builder = JavaSocketBuilder(url, headers, http, d)
+      s <- ReconnectingSocket.resource(builder, Slf4jLog(log), backoffTime)
     yield s
 
   class JavaSocketBuilder[F[_]: Async](

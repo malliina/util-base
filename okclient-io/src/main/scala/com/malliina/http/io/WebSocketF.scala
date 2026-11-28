@@ -3,11 +3,10 @@ package com.malliina.http.io
 import cats.effect.kernel.Resource
 import cats.effect.std.Dispatcher
 import cats.effect.{Async, Sync}
-import cats.syntax.all.*
 import com.malliina.http.{FullUrl, OkHttpHttpClient, ReconnectingSocket, SocketBuilder, SocketEvent}
-import com.malliina.util.AppLogger
+import com.malliina.util.{AppLogger, Slf4jLog}
 import fs2.concurrent.Topic
-import okhttp3.*
+import okhttp3.OkHttpClient
 import org.typelevel.ci.CIString
 
 import java.util.concurrent.atomic.AtomicBoolean
@@ -25,7 +24,7 @@ object WebSocketF:
     for
       d <- Dispatcher.parallel[F]
       builder = new OkSocketBuilder(url, headers, client, d)
-      s <- ReconnectingSocket.resource(builder)
+      s <- ReconnectingSocket.resource(builder, Slf4jLog(log))
     yield s
 
   class OkSocketBuilder[F[_]: Async](

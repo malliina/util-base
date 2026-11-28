@@ -3,10 +3,7 @@ package com.malliina.http
 import okhttp3.Response
 
 import java.nio.charset.{Charset, StandardCharsets}
-import scala.collection.JavaConverters.{asScalaBufferConverter, mapAsScalaMapConverter}
-
-object OkHttpResponse:
-  def apply(response: Response): OkHttpResponse = new OkHttpResponse(response)
+import scala.jdk.CollectionConverters.{CollectionHasAsScala, MapHasAsScala}
 
 class OkHttpResponse(val inner: Response) extends HttpResponse:
   private val innerBody = Option(inner.body())

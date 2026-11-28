@@ -24,13 +24,14 @@ val moduleSettings = Seq(
     munit
   )
 )
-val primitives = crossProject(JSPlatform, JVMPlatform)
+val primitives = crossProject(JSPlatform, JVMPlatform, NativePlatform)
   .crossType(CrossType.Full)
   .in(file("primitives"))
   .enablePlugins(MavenCentralPlugin)
   .settings(moduleSettings)
 val primitivesJvm = primitives.jvm
 val primitivesJs = primitives.js
+val primitivesNative = primitives.native
 
 val utilBase = project
   .in(file("util-base"))
@@ -41,22 +42,66 @@ val utilBase = project
     releaseProcess := tagReleaseProcess.value
   )
 
+val httpClientCore = crossProject(JSPlatform, JVMPlatform, NativePlatform)
+  .crossType(CrossType.Pure)
+  .in(file("http-client-core"))
+  .enablePlugins(MavenCentralPlugin)
+  .dependsOn(primitives)
+  .settings(
+    name := "http-client-core",
+    libraryDependencies ++= Seq(
+      "co.fs2" %% "fs2-core" % versions.fs2,
+      "org.typelevel" %% "cats-effect" % versions.catsEffect
+    )
+  )
+
+val httpClientCoreJs = httpClientCore.js
+val httpClientCoreJvm = httpClientCore.jvm
+val httpClientCoreNative = httpClientCore.native
+
+val httpClientEmber = crossProject(JSPlatform, JVMPlatform, NativePlatform)
+  .crossType(CrossType.Pure)
+  .in(file("http-client-ember"))
+  .enablePlugins(MavenCentralPlugin)
+  .dependsOn(httpClientCore)
+  .settings(
+    name := "http-client-ember",
+    libraryDependencies ++= Seq(
+      "org.http4s" %% s"http4s-ember-client" % versions.http4s,
+      "org.http4s" %% s"http4s-circe" % versions.http4s
+    )
+  )
+
+val httpClientEmberJs = httpClientEmber.js
+val httpClientEmberJvm = httpClientEmber.jvm
+val httpClientEmberNative = httpClientEmber.native
+
 val httpClient = Project("http-client", file("http-client"))
   .enablePlugins(MavenCentralPlugin)
-  .dependsOn(primitivesJvm)
+  .dependsOn(httpClientCoreJvm)
   .settings(
     libraryDependencies ++= Seq("ember-server", "circe", "dsl").map { m =>
       "org.http4s" %% s"http4s-$m" % versions.http4s % Test
     } ++ Seq(
       "org.slf4j" % "slf4j-api" % versions.slf4j,
-      "co.fs2" %% "fs2-core" % versions.fs2,
-      "org.typelevel" %% "cats-effect" % versions.catsEffect,
       munit,
       "org.typelevel" %% "munit-cats-effect" % versions.munitCats % Test,
-      "ch.qos.logback" % s"logback-classic" % versions.logback
+      "ch.qos.logback" % "logback-classic" % versions.logback
     ),
     releaseProcess := tagReleaseProcess.value
   )
+
+val exampleApp = crossProject(JSPlatform, JVMPlatform, NativePlatform)
+  .crossType(CrossType.Pure)
+  .dependsOn(httpClientEmber)
+  .settings(
+    publish / skip := true,
+    publishArtifact := false
+  )
+
+val exampleAppJs = exampleApp.js
+val exampleAppJvm = exampleApp.jvm
+val exampleAppNative = exampleApp.native
 
 val okClient = project
   .in(file("okclient"))
@@ -81,13 +126,28 @@ val okClientIo = Project("okclient-io", file("okclient-io"))
     releaseProcess := tagReleaseProcess.value
   )
 
-val config = project
+val config = crossProject(JSPlatform, JVMPlatform, NativePlatform)
+  .crossType(CrossType.Pure)
   .in(file("config"))
   .enablePlugins(MavenCentralPlugin)
-  .dependsOn(primitivesJvm)
+  .dependsOn(primitives)
   .settings(
-    libraryDependencies ++= Seq("com.typesafe" % "config" % versions.config) ++ Seq(munit)
+    libraryDependencies ++= Seq("org.ekrich" %% "sconfig" % versions.sconfig) ++ Seq(munit)
   )
+  .jsSettings(
+    libraryDependencies ++= Seq(
+      "io.github.cquiroz" %% "scala-java-time" % versions.scalajavatime
+    )
+  )
+  .nativeSettings(
+    libraryDependencies ++= Seq(
+      "io.github.cquiroz" %% "scala-java-time" % versions.scalajavatime
+    )
+  )
+
+val configJs = config.js
+val configJvm = config.jvm
+val configNative = config.native
 
 val fs2 = project
   .in(file("fs2"))
@@ -149,7 +209,7 @@ val htmlJs = html.js
 val database = project
   .in(file("database"))
   .enablePlugins(MavenCentralPlugin)
-  .dependsOn(config, okClientIo)
+  .dependsOn(configJvm, okClientIo)
   .settings(
     libraryDependencies ++=
       Seq("core", "hikari").map { m =>
@@ -202,10 +262,22 @@ val utilBaseRoot = project
     utilBase,
     primitivesJvm,
     primitivesJs,
+    primitivesNative,
+    httpClientCoreJvm,
+    httpClientCoreJs,
+    httpClientCoreNative,
+    httpClientEmberJvm,
+    httpClientEmberJs,
+    httpClientEmberNative,
+    exampleAppJvm,
+    exampleAppJs,
+    exampleAppNative,
+    configJvm,
+    configJs,
+    configNative,
     httpClient,
     okClient,
     okClientIo,
-    config,
     fs2,
     logstreams,
     webAuth,
